@@ -1,6 +1,9 @@
-# chezmoi-status: startup check with throttled fetch & safe auto-pull when clean
+# chezmoi-status: one-shot precmd check with throttled fetch & safe auto-pull when clean
 
-() {
+_chezmoi_status_precmd() {
+  autoload -Uz add-zsh-hook
+  add-zsh-hook -d precmd _chezmoi_status_precmd
+
   [[ -o interactive && "$TERM" != "dumb" ]] || return 0
   (( $+commands[chezmoi] )) || return 0
 
@@ -47,3 +50,8 @@
   (( ${ahead:-0} > 0 ))   && print -P "%F{yellow}⚠ chezmoi: ${ahead} unpushed commit(s)%f"
   (( ${behind:-0} > 0 ))  && print -P "%F{cyan}↓ chezmoi: ${behind} upstream update(s) (run 'chezmoi update')%f"
 }
+
+if [[ -o interactive && "$TERM" != "dumb" ]]; then
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _chezmoi_status_precmd
+fi
