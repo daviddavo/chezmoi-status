@@ -14,6 +14,11 @@ _chezmoi_status_precmd() {
   local interval="${CHEZMOI_STATUS_FETCH_INTERVAL:-21600}"
   local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/chezmoi-status"
   local stamp_file="$cache_dir/last_fetch"
+  local deps_file="$cache_dir/missing_deps"
+
+  if [[ -s "$deps_file" ]]; then
+    print -P "%F{yellow}⚠ chezmoi: missing deps: $(<"$deps_file")%f"
+  fi
 
   if (( interval > 0 )) && (( $+commands[git] )); then
     zmodload -F zsh/stat b:zstat 2>/dev/null
