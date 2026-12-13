@@ -20,7 +20,7 @@ Add `chezmoi-status` to `plugins=(...)` in `~/.zshrc`.
 [".oh-my-zsh/custom/plugins/chezmoi-status"]
     type = "git-repo"
     url = "https://github.com/daviddavo/chezmoi-status.git"
-    refreshPeriod = "168h"
+    refreshPeriod = "24h"
 ```
 
 ### Manual

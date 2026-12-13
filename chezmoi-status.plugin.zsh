@@ -1,4 +1,4 @@
-# chezmoi-status: startup check for chezmoi drift, uncommitted/unpushed changes, and upstream updates
+# chezmoi-status: startup check with throttled fetch & safe auto-pull when clean
 
 () {
   [[ -o interactive && "$TERM" != "dumb" ]] || return 0
@@ -34,6 +34,13 @@
   git_dirty="$(git -C "$src" status --porcelain 2>/dev/null)"
   ahead="$(git -C "$src" rev-list '@{u}..HEAD' --count 2>/dev/null)"
   behind="$(git -C "$src" rev-list 'HEAD..@{u}' --count 2>/dev/null)"
+
+  if (( ${behind:-0} > 0 )) && [[ -z "$drift" && -z "$git_dirty" ]] && (( ${ahead:-0} == 0 )); then
+    if git -C "$src" pull --ff-only -q 2>/dev/null && chezmoi apply --no-tty 2>/dev/null; then
+      print -P "%F{green}✓ chezmoi: pulled & applied ${behind} upstream update(s)%f"
+      return 0
+    fi
+  fi
 
   [[ -n "$drift" ]]       && print -P "%F{yellow}⚠ chezmoi: local drift (run 'chezmoi diff' / 'chezmoi re-add')%f"
   [[ -n "$git_dirty" ]]   && print -P "%F{yellow}⚠ chezmoi: uncommitted changes in source repo%f"
