@@ -38,7 +38,7 @@ _chezmoi_status_precmd() {
   fi
 
   local drift git_dirty ahead behind
-  drift="$(chezmoi status 2>/dev/null)"
+  drift="$(chezmoi status --exclude=scripts 2>/dev/null)"
   git_dirty="$(git -C "$src" status --porcelain 2>/dev/null)"
   ahead="$(git -C "$src" rev-list '@{u}..HEAD' --count 2>/dev/null)"
   behind="$(git -C "$src" rev-list 'HEAD..@{u}' --count 2>/dev/null)"
