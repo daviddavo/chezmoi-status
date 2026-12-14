@@ -56,7 +56,24 @@ _chezmoi_status_precmd() {
   (( ${behind:-0} > 0 ))  && print -P "%F{cyan}↓ chezmoi: ${behind} upstream update(s) (run 'chezmoi update')%f"
 }
 
+_chezmoi_deps_preexec() {
+  if [[ "$1" =~ '(^|[;&|[:space:]])(sudo[[:space:]]+)?(apt|apt-get|yay|pacman)([[:space:]]|$)' ]]; then
+    _chezmoi_recheck_deps=1
+  fi
+}
+
+_chezmoi_deps_precmd() {
+  if (( _chezmoi_recheck_deps )); then
+    unset _chezmoi_recheck_deps
+    (( $+commands[chezmoi] )) || return 0
+    local script="$(chezmoi source-path 2>/dev/null)/run_after_check-deps.sh"
+    [[ -f "$script" ]] && sh "$script"
+  fi
+}
+
 if [[ -o interactive && "$TERM" != "dumb" ]]; then
   autoload -Uz add-zsh-hook
   add-zsh-hook precmd _chezmoi_status_precmd
+  add-zsh-hook preexec _chezmoi_deps_preexec
+  add-zsh-hook precmd _chezmoi_deps_precmd
 fi
